@@ -11,6 +11,7 @@ All of this app's CI is three short files. Everything else is shared.
 | [check.yml](.github/workflows/check.yml) | Every pull request, and again on `main` after the merge |
 | [release.yml](.github/workflows/release.yml) | When someone tags `main` with a version, like `v1.0.1` |
 | [promote.yml](.github/workflows/promote.yml) | When someone sends a tested version to the public stores |
+| [test-pipelines.yml](.github/workflows/test-pipelines.yml) | Before a change to the shared pipelines merges. `mise run test-release` in that repo starts it |
 
 The build and upload steps are [shared Fastlane lanes](https://github.com/clintmod/mobile-workflows/blob/main/fastlane/Fastfile), so they run the same on a laptop as in CI. All this app keeps is its ID and where its certificates live. Its [Fastfile](fastlane/Fastfile) is two lines.
 

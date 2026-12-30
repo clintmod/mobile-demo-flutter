@@ -1,18 +1,19 @@
 # Connecting the store accounts
 
-**These tasks set up this demo app.** For another app, copy `scripts/` and change the names in it, or create the three environments and add the secrets in the tables below by hand.
+**These tasks set up this demo app.** For another app, copy `scripts/` and change the names in it, or create the environments and add the secrets in the tables below by hand.
 
 Pull request checks work without any of this. You only need it for `release.yml`. Do iOS and Android in either order. To leave one out, set `ios`, `android`, `upload-ios` or `upload-android` to `false` in `release.yml`. Android can be built, signed and attested before you have a Play account; only the upload needs one.
 
 ## 1. GitHub
 
-In [mobile-workflows](https://github.com/clintmod/mobile-workflows), run `mise run setup-app OWNER/APP flutter`. It protects `main`, so changes need a pull request and a green `flutter / passed` check. It also lets only admins create `v*` tags, stops anyone from moving or deleting one, and creates three environments that only those tags can use:
+In [mobile-workflows](https://github.com/clintmod/mobile-workflows), run `mise run setup-app OWNER/APP flutter`. It protects `main`, so changes need a pull request and a green `flutter / passed` check. It also lets only admins create `v*` tags, stops anyone from moving or deleting one, and creates these environments. Only those tags can use the first three:
 
 | Environment | Holds | Approval |
 |---|---|---|
 | `signing` | Certificates and the upload key | No |
 | `beta` | Store logins, for TestFlight and Play internal testing | Yes, by you |
 | `production` | Store logins, for the public stores. `mise run secrets` leaves it empty on purpose, so this demo can't go public by accident | Yes, by you |
+| `pipeline-test` | The same keys as `signing` and `beta`, for testing the shared pipelines. Only `main` can use it | No |
 
 **Before you give anyone else write access,** set `required_approving_review_count` to 1 in its `scripts/setup-app.sh` and run it again. Merging needs no approval today, because GitHub doesn't let you approve your own pull request, and a release runs what's on `main` with the signing keys.
 
@@ -25,6 +26,7 @@ After steps 1 to 4 for iOS below, run these in order:
 | `mise run vault --certificates-key A.p8 --upload-key B.p8 --issuer ID` | Puts the secrets in a `mobile-demo` vault. It makes the `match` password, the Android upload key and a read-only deploy key for `mobile-certificates` |
 | `mise run certificates` | Makes the iOS certificate and profile, and pushes them, encrypted, to `mobile-certificates` |
 | `mise run secrets` | Copies everything to GitHub |
+| `mise run secrets:pipeline-test` | Copies the keys to `pipeline-test` in every demo app. It asks for the name on your certificate, to hide it in the public logs |
 
 **To run these from a script or an agent,** run `mise run service-account` once, after `mise run vault`. 1Password approves one terminal session at a time, so without it you get a Touch ID prompt for nearly every command. It makes a service account that can only read the `mobile-demo` vault and keeps its token in the macOS Keychain. Anything running as you can then read these secrets without asking. `mise run vault` still uses your own login, because it writes. To undo it, run `mise run service-account:remove`, then delete the service account on 1Password.com.
 

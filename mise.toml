@@ -71,6 +71,10 @@ run = "scripts/service-account.sh run fastlane/certificates.env bundle exec fast
 description = "Copy the release secrets from 1Password to GitHub"
 run = "scripts/service-account.sh run fastlane/secrets.env scripts/github-secrets.sh save"
 
+[tasks."secrets:pipeline-test"]
+description = "Copy the release secrets to every demo app, for testing the shared pipelines"
+run = "scripts/service-account.sh run fastlane/secrets.env scripts/github-secrets.sh save-pipeline-test"
+
 [tasks."secrets:remove"]
 description = "Delete the release secrets from GitHub"
 confirm = "Delete all the release secrets from GitHub?"
