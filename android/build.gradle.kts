@@ -5,6 +5,16 @@ allprojects {
     }
 }
 
+// Flutter plugins ask for an Android Gradle plugin version of their own, often an old one. Build them
+// with this app's version, so Gradle doesn't also download the old one and its vulnerable libraries.
+subprojects {
+    buildscript.configurations.configureEach {
+        resolutionStrategy.force(
+            "com.android.tools.build:gradle:${com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION}",
+        )
+    }
+}
+
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
         .dir("../../build")

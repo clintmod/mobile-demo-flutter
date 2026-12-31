@@ -1,6 +1,6 @@
 # mobile-demo-flutter
 
-A tiny Flutter app that ships through the shared pipelines in [mobile-workflows](https://github.com/clintmod/mobile-workflows). The app shows its own build number, build time and commit, so you can trace what's on the phone back to the code.
+A tiny Flutter app that ships through the shared pipelines in [mobile-workflows](https://github.com/clintmod/mobile-workflows). The app shows its own build number, build time and commit, so you can trace what's on the phone back to the code. Tap the commit to open it on GitHub.
 
 ## The point
 
@@ -28,7 +28,11 @@ flutter run
 
 mise can't install Xcode. The version CI uses is in [.xcode-version](.xcode-version), so use the same one if you build for iOS.
 
-Every tool and library is pinned, and the libraries have checksums. Dependabot opens the updates for everything except Ruby, Java, Flutter and Xcode, which I update by hand. After one that touches Gradle, run `mise run checksums` on its branch, or the Android build will refuse the new files.
+Every tool and library is pinned, and the libraries have checksums. Dependabot opens the updates for everything except Ruby, Java, Flutter and Xcode, which I update by hand. After one that touches Gradle or `url_launcher`, run `mise run checksums` on its branch, or the Android build will refuse the new files.
+
+[url_launcher](https://pub.dev/packages/url_launcher) opens the commit in the browser. It has native code on both platforms, so the pipelines build it the way they would in a real app. On iOS it comes in through Swift Package Manager, so there's no Podfile.
+
+The tests are in `test/` and run with `flutter test`. They replace the native half of `url_launcher` with a [fake](test/fake_url_launcher.dart), so they don't need a phone.
 
 The checksum list also lets the dependency scan see the Android libraries. The known vulnerabilities we accept, all in build tools, are in [osv-scanner.toml](android/gradle/osv-scanner.toml) with a reason and an end date.
 
