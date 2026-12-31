@@ -15,8 +15,15 @@ class BuildInfo {
   bool get isLocal => number == 0;
 
   /// The build number is a timestamp, so it also says when the build was made.
-  DateTime get builtAt =>
-      DateTime.fromMillisecondsSinceEpoch(number * 1000, isUtc: true);
+  /// Null if it can't be one: before 2020, or past Google Play's limit in 2036.
+  DateTime? get builtAt => number < 1577836800 || number > 2100000000
+      ? null
+      : DateTime.fromMillisecondsSinceEpoch(number * 1000, isUtc: true);
 
   String get shortCommit => commit.length > 7 ? commit.substring(0, 7) : commit;
+
+  /// Where to see the commit on GitHub. Null if the build didn't record one.
+  Uri? get commitUrl => commit.isEmpty
+      ? null
+      : Uri.https('github.com', '/clintmod/mobile-demo-flutter/commit/$commit');
 }

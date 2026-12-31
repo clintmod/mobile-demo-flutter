@@ -10,10 +10,14 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The tests use these two to stand in for the phone's side of url_launcher
+  plugin_platform_interface: ^2.1.8
+  url_launcher_platform_interface: ^2.3.2
 flutter:
   uses-material-design: true
